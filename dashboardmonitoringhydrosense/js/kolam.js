@@ -1,0 +1,57 @@
+// Spanduk di Dashboard Utama, dibaca dari baris alat (devices), untuk semua peran:
+//   - "Status Kolam": siklus otomatis ditolak karena air kering / sensor level rusak
+//   - pompa sedang menyala
+//   - peringatan pompa/relay bermasalah (fase berawalan "ALARM", diisi firmware saat batas waktu
+//     pompa habis tetapi float switch tidak penuh)
+import { supabase, DEVICE_ID, el } from "./core.js?v=20261209c";
+import { alatSegar } from "./alat-status.js?v=20261209c";
+
+const POLL_MS = 5000;
+
+function tampil(st, teks) {
+  const box = el("kolamStatus");
+  const t = el("kolamTeks");
+  if (!box || !t) return;
+  box.dataset.st = st;
+  t.textContent = teks;
+}
+
+function tampilPompa(nyala, alarm) {
+  const p = el("pompaBanner");
+  if (p) p.hidden = !nyala;
+  const a = el("pompaAlarm");
+  if (a) a.hidden = !alarm;
+}
+
+async function poll() {
+  try {
+    const { data, error } = await supabase
+      .from("devices")
+      .select("mode, fase, heartbeat_at, pompa_nyala")
+      .eq("project", "hydrosense")
+      .eq("name", DEVICE_ID)
+      .maybeSingle();
+    if (error || !data) return tampil("netral", "Menunggu data alat…");
+    const segar = alatSegar(data.heartbeat_at);
+    const fase = String(data.fase || "");
+    // Alarm tetap ditampilkan walau alat lalu offline: harus dicek ke lokasi.
+    const alarm = data.mode === "otomatis" && fase.startsWith("ALARM");
+    tampilPompa(segar && data.pompa_nyala === true, alarm);
+    if (!segar) return tampil("netral", "Alat offline — status kolam tidak diketahui");
+    if (data.mode !== "otomatis")
+      return tampil("netral", "Mode manual — pemeriksaan air kolam hanya berlaku di jadwal otomatis");
+    if (alarm) return tampil("alarm", "Jadwal otomatis DIHENTIKAN karena peringatan pompa");
+    if (fase.startsWith("air kolam kering"))
+      return tampil("alarm", "AIR KOLAM KERING — jadwal otomatis ditolak sampai air naik");
+    if (fase.startsWith("sensor level kolam"))
+      return tampil("alarm", "SENSOR LEVEL KOLAM TIDAK TERBACA — jadwal otomatis ditolak");
+    tampil("ok", "Air kolam cukup — jadwal otomatis berjalan normal");
+  } catch (e) {
+    console.error("Gagal baca status kolam:", e);
+  }
+}
+
+export function initKolam() {
+  poll();
+  setInterval(poll, POLL_MS);
+}

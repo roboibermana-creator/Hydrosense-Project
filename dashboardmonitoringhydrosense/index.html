@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1f292a" />
+    <title>HydroSense — IoT Monitor</title>
+    <link rel="icon" href="gambarpixel/logo-hydrosense.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css?v=20261209c" />
+    <link rel="stylesheet" href="layout.css?v=20261209c" />
+    <link rel="stylesheet" href="theme-industrial.css?v=20261101d" />
+    <link rel="stylesheet" href="theme-hmi.css?v=20261209c" />
+    <link rel="stylesheet" href="edit-layout.css?v=20261105b" />
+    <link rel="stylesheet" href="access.css?v=20261106a" />
+  </head>
+  <body data-role="visitor">
+    <div class="console-frame">
+      <header class="top-header">
+        <a class="brand" href="#dashboard" aria-label="HydroSense dashboard">
+          <img
+            class="brand-mark"
+            src="gambarpixel/logo-hydrosense.svg"
+            alt="H"
+            style="width: 35px; height: 35px; object-fit: contain"
+          /><span>HYDRO<span>SENSE</span></span>
+        </a>
+        <div class="header-status">
+          <div class="date-block" style="display: flex; align-items: center">
+            <img
+              src="gambarpixel/header-calendar.svg"
+              class="pixel-icon"
+              style="width: 16px; height: 16px; margin-right: 5px"
+            /><span id="dateNow">DATE // --.--.----</span
+            ><img
+              src="gambarpixel/header-clock.svg"
+              class="pixel-icon"
+              style="width: 16px; height: 16px; margin: 0 5px 0 15px"
+            /><strong id="timeNow">--:--:-- WITA</strong>
+          </div>
+          <div class="wifi-status" style="display: flex; align-items: center">
+            <img
+              src="gambarpixel/header-signal.svg"
+              class="pixel-icon"
+              style="width: 16px; height: 16px; margin-right: 5px"
+            /><img
+              class="pixel-icon wifi-icon is-connecting"
+              id="wifiIcon"
+              src="gambarpixel/header-wifi.svg"
+              alt="Wi-Fi connection status"
+            /><span id="connectionStatus">CONNECTING</span>
+          </div>
+          <span class="acct-chip" id="acctChip" hidden></span>
+          <button type="button" class="lc-btn hdr-keep" id="btnLogin" hidden>&#128100; MASUK</button>
+          <button type="button" class="lc-btn hdr-keep" id="btnLogout" hidden>KELUAR</button>
+          <button type="button" class="lc-btn" id="btnEditLayout" data-min-role="operator" aria-pressed="false" title="Atur posisi dan ukuran kartu">&#9998; EDIT TATA LETAK</button>
+          <div class="score-box" style="display: flex; align-items: center">
+            <img
+              src="gambarpixel/header-readings.svg"
+              class="pixel-icon"
+              style="width: 16px; height: 16px; margin-right: 5px"
+            /><span>READINGS</span
+            ><strong id="readingCount" style="margin-left: 5px">000000</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="screen-layout" id="dashboard">
+        <aside class="sidebar">
+          <div class="profile">
+            <img
+              class="pixel-icon avatar"
+              src="gambarpixel/kotak-profil-operator-menu.svg"
+              alt="User avatar"
+              style="object-fit: contain"
+            />
+            <div><strong id="profName">TAMU</strong><span id="profRole">HANYA LIHAT</span></div>
+          </div>
+          <a class="calibrate-button" href="#calibration" data-min-role="operator"
+            ><img
+              class="pixel-icon"
+              src="gambarpixel/calibrate-tools.svg"
+              alt=""
+            /><span>CALIBRATE<br />PROBE</span></a
+          >
+          <nav class="side-nav" aria-label="Dashboard navigation">
+            <a
+              class="nav-link active"
+              href="#"
+              data-target="page-dashboard-utama"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>DASHBOARD UTAMA</a
+            >
+            <a class="nav-link" href="#" data-target="page-ph-sensor" data-min-role="tamu"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z" stroke-linejoin="round"/></svg>pH SENSOR</a
+            >
+            <a class="nav-link" href="#" data-target="page-tss-sensor" data-min-role="tamu"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="8" r="2.5"/><circle cx="16" cy="6" r="2"/><circle cx="15" cy="15" r="3"/><circle cx="7" cy="17" r="2"/></svg>TSS SENSOR</a
+            >
+            <a class="nav-link" href="#" data-target="page-water-level" data-min-role="tamu"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 15c3-2 6 2 9 0s6 2 9 0M3 19c3-2 6 2 9 0s6 2 9 0" stroke-linecap="round"/><path d="M12 3v8M9 8l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>WATER LEVEL</a
+            >
+            <a class="nav-link" href="#" data-target="page-rain-gauge" data-min-role="tamu"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 15a5 5 0 0 1-.5-10A6 6 0 0 1 18 6a4 4 0 0 1-1 8" stroke-linecap="round"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke-linecap="round"/></svg>RAIN GAUGE</a
+            >
+            <a class="nav-link" href="#" data-target="page-kalibrasi" data-min-role="operator"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z" stroke-linejoin="round"/></svg>KALIBRASI</a
+            >
+            <a class="nav-link" href="#" data-target="page-control-valve" data-min-role="operator"
+              ><svg class="nav-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8l9 4-9 4V8zM21 8l-9 4 9 4V8z" stroke-linejoin="round"/><path d="M12 12V4M9 4h6" stroke-linecap="round"/></svg>CONTROL VALVE &amp; POMPA</a
+            >
+          </nav>
+          <div class="side-tool">
+            <img
+              class="pixel-icon"
+              src="gambarpixel/ph-probe-gear.svg"
+              alt=""
+              style="object-fit: contain"
+            />
+          </div>
+        </aside>
+
+        <!-- PAGE 1: DASHBOARD UTAMA (desain Figma "HydroSense Dashboard - Industrial HMI") -->
+        <main class="page-content active hmi-page" id="page-dashboard-utama">
+          <div class="hmi-titlebar">
+            <div>
+              <h1>Dashboard Utama</h1>
+              <p>
+                Ringkasan kualitas air inlet settling pond · Baku mutu PermenLH
+                No. 9/2006
+              </p>
+            </div>
+            <div class="hmi-mode" id="dashModeBadge">
+              <span data-mode="otomatis">OTOMATIS</span
+              ><span data-mode="manual" class="on">MANUAL</span>
+            </div>
+          </div>
+
+          <div class="hmi-kolam" id="kolamStatus" data-st="netral" role="status">
+            <span class="kolam-label">STATUS KOLAM</span>
+            <span class="kolam-teks" id="kolamTeks">Menunggu data alat…</span>
+          </div>
+          <div class="hmi-kolam" id="pompaAlarm" data-st="alarm" role="alert" hidden>
+            <span class="kolam-label">PERINGATAN</span>
+            <span class="kolam-teks">POMPA ATAU RELAY BERMASALAH — waktu pompa habis tetapi float switch tidak penuh. Cek ke lokasi.</span>
+          </div>
+          <div class="hmi-kolam" id="pompaBanner" data-st="pompa" role="status" hidden>
+            <span class="kolam-label">POMPA</span>
+            <span class="kolam-teks">POMPA SEDANG MENYALA</span>
+          </div>
+
+          <div class="hmi-kpis">
+            <!-- pH -->
+            <section class="hmi-card hmi-kpi is-link" id="kpiPh" data-st="offline" data-goto="page-ph-sensor" tabindex="0" role="link">
+              <div class="kpi-head">
+                <div class="kpi-title">
+                  <span class="kpi-ic"
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" /></svg></span
+                  >pH
+                </div>
+                <span class="hmi-pill" id="phPill">--</span>
+              </div>
+              <div class="kpi-jam">Terakhir <b id="phStatusSummaryText">-</b></div>
+              <div class="kpi-val">
+                <b id="phNowSummary">-</b><span>pH</span>
+              </div>
+              <div class="kpi-sub">
+                Suhu air <b id="tempNowSummary">-</b> · Probe
+                <b id="voltNowSummary">-</b>
+              </div>
+              <div class="kpi-bar">
+                <div class="band" id="phBand" style="left: 42.86%; width: 21.43%"></div>
+                <div class="mark" id="phMark" hidden></div>
+              </div>
+              <div class="kpi-scale"><span>0</span><span id="phScaleText">baku mutu 6 – 9</span><span>14</span></div>
+            </section>
+
+            <!-- TSS -->
+            <section class="hmi-card hmi-kpi is-link" id="kpiTss" data-st="offline" data-goto="page-tss-sensor" tabindex="0" role="link">
+              <div class="kpi-head">
+                <div class="kpi-title">
+                  <span class="kpi-ic"
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <circle cx="7" cy="8" r="2.5" stroke="currentColor" stroke-width="2.2" />
+                      <circle cx="16" cy="6" r="2" stroke="currentColor" stroke-width="2.2" />
+                      <circle cx="15" cy="15" r="3" stroke="currentColor" stroke-width="2.2" />
+                      <circle cx="7" cy="17" r="2" stroke="currentColor" stroke-width="2.2" /></svg></span
+                  >TSS
+                </div>
+                <span class="hmi-pill" id="tssPill">--</span>
+              </div>
+              <div class="kpi-jam">Terakhir <b id="tssStatusSummaryText">-</b></div>
+              <div class="kpi-val">
+                <b id="tssNowSummary">-</b><span>mg/L</span>
+              </div>
+              <div class="kpi-sub">
+                Data sesi
+                <b id="sessionReadingsTssSummary">0</b>
+              </div>
+              <div class="kpi-bar">
+                <div class="fill" id="tssFill" style="width: 0%"></div>
+                <div class="mark limit" style="left: 100%"></div>
+              </div>
+              <div class="kpi-scale">
+                <span>0</span><span id="tssScaleText">batas 200 mg/L</span><span id="tssScaleMax">200</span>
+              </div>
+            </section>
+
+            <!-- LEVEL -->
+            <section class="hmi-card hmi-kpi is-link" id="kpiWl" data-st="offline" data-goto="page-water-level" tabindex="0" role="link">
+              <div class="kpi-head">
+                <div class="kpi-title">
+                  <span class="kpi-ic"
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M3 15c3-2 6 2 9 0s6 2 9 0M3 19c3-2 6 2 9 0s6 2 9 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></span
+                  >TINGGI AIR
+                </div>
+                <span class="hmi-pill" id="wlPill">--</span>
+              </div>
+              <div class="kpi-jam">Terakhir <b id="wlStatusSummaryText">-</b></div>
+              <div class="kpi-val">
+                <b id="wlNowSummary">-</b><span>cm</span>
+              </div>
+              <div class="kpi-sub">
+                Batas minimal siklus <b id="wlMinText">-</b> cm
+              </div>
+              <div class="kpi-bar">
+                <div class="fill" id="wlFill" style="width: 0%"></div>
+                <div class="mark" id="wlMinMark" style="left: 4%"></div>
+              </div>
+              <div class="kpi-scale"><span>0</span><span>tinggi kolam (cm)</span><span id="wlMaxText">500</span></div>
+            </section>
+
+            <!-- CURAH HUJAN (rain gauge DFRobot SEN0575) -->
+            <section class="hmi-card hmi-kpi is-link" id="kpiRain" data-st="offline" data-goto="page-rain-gauge" tabindex="0" role="link">
+              <div class="kpi-head">
+                <div class="kpi-title">
+                  <span class="kpi-ic"
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4 4 0 0 1-1 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                      <path d="M9 20l1-2M13 21l1-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></span
+                  >HUJAN
+                </div>
+                <span class="hmi-pill" id="rainPill">--</span>
+              </div>
+              <div class="kpi-jam">Terakhir <b id="rainLastUpdate">-</b></div>
+              <div class="kpi-val">
+                <b id="rainToday">-</b><span>mm hari ini</span>
+              </div>
+              <div class="kpi-sub">
+                Saat ini <b id="rainNow">-</b> mm/jam
+              </div>
+              <div class="kpi-bar">
+                <div class="fill" id="rainFill" style="width: 0%"></div>
+                <div class="mark" style="left: 25%"></div>
+                <div class="mark" style="left: 50%"></div>
+              </div>
+              <div class="kpi-scale"><span>0</span><span>ringan · sedang · lebat</span><span>20+</span></div>
+              <div class="kpi-foot">
+                Status <b id="rainStatusText">Belum ada</b>
+              </div>
+            </section>
+
+            <!-- SESI -->
+            <section class="hmi-card hmi-kpi" id="kpiSesi" data-st="info">
+              <div class="kpi-head">
+                <div class="kpi-title">
+                  <span class="kpi-ic"
+                    ><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></span
+                  >SESI DATA
+                </div>
+                <span class="hmi-pill info" id="sesiPill">60 MENIT</span>
+              </div>
+              <div class="kpi-val">
+                <b id="sessionReadingsSummary">0</b><span>bacaan</span>
+              </div>
+              <div class="kpi-sub">
+                Data terakhir <b id="dashLastUpdate">--:--:--</b>
+              </div>
+              <div class="kpi-mini">
+                <div><span>Kalibrasi pH</span><b id="cal4Sum">COMPLETE</b></div>
+                <div><span>Kalibrasi TSS</span><b id="calTssASum">COMPLETE</b></div>
+                <div><span>Level</span><b id="calWlTSum">COMPLETE</b></div>
+              </div>
+            </section>
+          </div>
+
+          <div class="hmi-row">
+            <section class="hmi-card hmi-trend">
+              <div class="panel-h">
+                <h2>TREN KUALITAS AIR</h2>
+                <div class="hmi-tabs" id="dashChartTabs" role="tablist">
+                  <button type="button" data-metric="all">Semua</button
+                  ><button type="button" class="on" data-metric="ph">pH</button
+                  ><button type="button" data-metric="tss">TSS</button
+                  ><button type="button" data-metric="wl">Level</button
+                  ><button type="button" data-metric="rain">Hujan</button>
+                </div>
+                <span class="pilih-rentang"></span>
+                <button type="button" class="hmi-btn" id="aturGrafik" data-min-role="operator">Atur grafik</button>
+                <button type="button" class="hmi-btn" id="eksporBuka" title="Unduh data pH dan TSS ke Excel">Ekspor Excel</button>
+              </div>
+              <div class="hmi-chart">
+                <canvas id="dashChart" aria-label="Grafik tren kualitas air"></canvas>
+                <div class="hmi-tooltip" id="dashChartTip" hidden></div>
+              </div>
+              <dialog id="eksporDialog" class="ekspor-dialog">
+                <h3>Ekspor data pH &amp; TSS ke Excel</h3>
+                <div class="ekspor-baris">
+                  <label>Dari tanggal<input type="date" id="eksporMulai" /></label>
+                  <label>Sampai tanggal<input type="date" id="eksporAkhir" /></label>
+                </div>
+                <div class="ekspor-cepat">
+                  <button type="button" class="hmi-btn" data-hari="1">Hari ini</button>
+                  <button type="button" class="hmi-btn" data-hari="7">7 hari</button>
+                  <button type="button" class="hmi-btn" data-hari="30">30 hari</button>
+                </div>
+                <p class="ekspor-info">Jam dalam WITA. Tanggal akhir ikut diunduh. Maksimal 366 hari.</p>
+                <p class="ekspor-status" id="eksporStatus" role="status"></p>
+                <div class="ekspor-aksi">
+                  <button type="button" class="hmi-btn" id="eksporBatal">Tutup</button>
+                  <button type="button" class="hmi-btn hmi-btn-utama" id="eksporUnduh">Unduh Excel</button>
+                </div>
+              </dialog>
+              <div class="hmi-legend" id="dashLegendAll" style="display: none"></div>
+              <div class="hmi-legend" id="dashLegend">
+                <span><i class="lg-line"></i><span id="dashLegendName">pH terukur</span></span>
+                <span><i class="lg-limit"></i>Batas baku mutu</span>
+                <span><i class="lg-band"></i>Rentang aman</span>
+                <span><i class="lg-jeda"></i>Jeda tanpa data</span>
+                <span class="hint">Arahkan kursor ke grafik untuk melihat nilai</span>
+              </div>
+            </section>
+
+            <div class="hmi-stack">
+              <section class="hmi-card">
+                <div class="panel-h">
+                  <h2>AKTUATOR</h2>
+                  <a href="#" class="hmi-link" data-min-role="operator" data-goto="page-control-valve">Buka kontrol →</a>
+                </div>
+                <div class="hmi-act">
+                  <div class="act-row">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 8l9 4-9 4V8zM21 8l-9 4 9 4V8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+                    <div class="name">Motorized Valve<small>Relay GPIO47 (buka) / GPIO21 (tutup)</small></div>
+                    <b class="hmi-state" id="dashValveState">--</b>
+                  </div>
+                  <div class="act-row">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" /><path d="M9 7l8 5-8 5V7z" fill="currentColor" /></svg>
+                    <div class="name">Pompa Peristaltik<small>Relay GPIO6</small></div>
+                    <b class="hmi-state" id="dashPumpState">--</b>
+                  </div>
+                  <div class="act-row" data-min-role="operator">
+                    <div class="name">Jaringan Alat<small id="dashDeviceNet">IP -- / MAC --</small></div>
+                  </div>
+                </div>
+              </section>
+              <section class="hmi-card hmi-lokasi-card" id="lokasiCard" data-min-role="tamu">
+                <div class="panel-h">
+                  <h2>LOKASI ALAT</h2>
+                </div>
+                <div class="lokasi-body">
+                  <p class="lokasi-teks" id="lokasiTeks">Memuat…</p>
+                  <div class="lokasi-edit" data-min-role="operator">
+                    <input type="text" id="lokasiInput" maxlength="200" placeholder="Mis. Inlet settling pond 2, blok utara" aria-label="Lokasi alat" />
+                    <button type="button" class="hmi-btn" id="lokasiSimpan">Simpan</button>
+                    <small id="lokasiStatus" role="status"></small>
+                  </div>
+                </div>
+              </section>
+              <section class="hmi-card hmi-alarm-card">
+                <div class="panel-h">
+                  <h2>ALARM &amp; EVENT</h2>
+                  <span class="hmi-pill" id="alarmCount">--</span>
+                </div>
+                <ul class="hmi-alarms" id="alarmList">
+                  <li class="al"><i class="sev info"></i><div class="txt"><b>Menunggu data pertama…</b><span>Dashboard</span></div></li>
+                </ul>
+              </section>
+            </div>
+          </div>
+
+          <!-- Ringkasan kalibrasi lengkap (ID dipertahankan untuk kompatibilitas) -->
+          <section class="hmi-card hmi-calstrip" id="calibration-summary">
+            <div class="panel-h">
+              <h2>STATUS KALIBRASI</h2>
+              <a href="#" class="hmi-link" data-min-role="operator" data-goto="page-kalibrasi">Buka kalibrasi →</a>
+            </div>
+            <div class="calstrip-grid">
+              <div><span>pH 4</span><b id="calStripPh4" data-st="pending">--</b><small id="calStripPh4When"></small></div>
+              <div><span>pH 7</span><b id="calStripPh7" data-st="pending">--</b><small id="calStripPh7When"></small></div>
+              <div><span>pH 9</span><b id="calStripPh10" data-st="pending">--</b><small id="calStripPh10When"></small></div>
+            </div>
+          </section>
+        </main>
+
+        <!-- PAGE 2: pH SENSOR -->
+        <main class="dashboard-grid page-content" id="page-ph-sensor" data-min-role="tamu">
+          <section class="data-panel ph-panel" id="current-ph">
+            <div class="panel-heading"><span>CURRENT PH</span><i>LIVE</i></div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/ph-drop-large.svg"
+                alt="pH droplet"
+              />
+              <div><strong id="phNow">6.85</strong><span>pH LEVEL</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>STATUS:</span><b id="phStatus">NEUTRAL</b
+              ><span class="signal">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel voltage-panel" id="probe-voltage">
+            <div class="panel-heading">
+              <span>PROBE VOLTAGE</span><i>STABLE</i>
+            </div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/parameter-voltage-petir.svg"
+                alt="Voltage"
+              />
+              <div><strong id="voltNow">1385.55</strong><span>mV</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>OFFSET:</span><b id="probeOffset">+00.02 mV</b
+              ><span class="signal amber">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel temp-panel" id="water-temp">
+            <div class="panel-heading"><span>WATER TEMP</span><i>LIVE</i></div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/temp-thermometer-large.svg"
+                alt="Thermometer"
+              />
+              <div><strong id="tempNow">--</strong><span>&deg;C</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>STATUS:</span><b id="tempStatus">--</b
+              ><span class="signal">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel telemetry-panel" id="telemetry">
+            <div class="panel-heading">
+              <span>TELEMETRY HISTORY</span><span class="pilih-rentang"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas
+                id="teleChart"
+                aria-label="Grafik riwayat telemetri pH"
+              ></canvas>
+              <span class="axis y-satuan">pH</span>
+              <div class="chart-line" aria-hidden="true"></div>
+              <span class="axis y-top" id="chartMax">7.20</span
+              ><span class="axis y-mid" id="chartMid">6.85</span
+              ><span class="axis y-bottom" id="chartMin">6.50</span
+              ><span class="axis x-left" id="chartStart">13:32</span
+              ><span class="axis x-mid" id="chartMiddle">14:02</span
+              ><span class="axis x-right" id="chartEnd">14:32</span>
+            </div>
+          </section>
+          <aside class="right-stack">
+            <section class="data-panel stats-panel" id="session-stats">
+              <div class="panel-heading">
+                <span>SESSION STATS</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/ikon-statistik-sesi.svg"
+                  alt=""
+                />
+              </div>
+              <dl class="stats-list">
+                <div>
+                  <dt>LAST UPDATE</dt>
+                  <dd id="lastUpdate">--:--:--</dd>
+                </div>
+                <div>
+                  <dt>READINGS</dt>
+                  <dd id="sessionReadings">0</dd>
+                </div>
+                <div>
+                  <dt>AVG. PH</dt>
+                  <dd id="avgPh">--</dd>
+                </div>
+                <div>
+                  <dt>AVG. TEMP</dt>
+                  <dd id="avgTemp">--</dd>
+                </div>
+                <div>
+                  <dt>UPTIME</dt>
+                  <dd class="good">99.8%</dd>
+                </div>
+              </dl>
+              <p class="terminal-note">&gt; SENSOR DATA VIA FIREBASE</p>
+            </section>
+          </aside>
+        </main>
+
+        <!-- PAGE 3: TSS SENSOR -->
+        <main class="dashboard-grid page-content" id="page-tss-sensor" data-min-role="tamu">
+          <section class="data-panel ph-panel">
+            <div class="panel-heading"><span>CURRENT TSS</span><i>LIVE</i></div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/tss-cluster-large.svg"
+                alt="TSS"
+              />
+              <div><strong id="tssNow">0</strong><span>mg/L</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>STATUS:</span><b id="tssStatus">NORMAL</b
+              ><span class="signal">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <!-- Turbidity disembunyikan: bacaannya belum terbukti. Tidak dihapus supaya
+               nomor kartu di tata letak tersimpan tidak bergeser. -->
+          <section class="data-panel voltage-panel" style="display: none">
+            <div class="panel-heading">
+              <span>SENSOR TURBIDITY</span><i>STABLE</i>
+            </div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/tss-unit-symbol.svg"
+                alt="NTU"
+              />
+              <div><strong id="ntuNow">0</strong><span>NTU</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>OFFSET:</span><b>+0.0 NTU</b
+              ><span class="signal amber">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel telemetry-panel">
+            <div class="panel-heading">
+              <span>TSS TELEMETRY</span><span class="pilih-rentang"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas
+                id="tssChart"
+                aria-label="Grafik riwayat telemetri TSS"
+              ></canvas>
+              <span class="axis y-satuan">mg/L</span>
+              <div class="chart-line" aria-hidden="true"></div>
+              <span class="axis y-top">100</span
+              ><span class="axis y-mid">50</span
+              ><span class="axis y-bottom">0</span>
+            </div>
+          </section>
+          <aside class="right-stack">
+            <section class="data-panel stats-panel">
+              <div class="panel-heading">
+                <span>SESSION STATS</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/ikon-statistik-sesi.svg"
+                  alt=""
+                />
+              </div>
+              <dl class="stats-list">
+                <div>
+                  <dt>LAST UPDATE</dt>
+                  <dd class="lastUpdateGeneric">--:--:--</dd>
+                </div>
+                <div>
+                  <dt>AVG. TSS</dt>
+                  <dd id="avgTss">--</dd>
+                </div>
+              </dl>
+              <p class="terminal-note">&gt; SENSOR DATA VIA FIREBASE</p>
+            </section>
+          </aside>
+        </main>
+
+        <!-- PAGE 4: WATER LEVEL -->
+        <main class="dashboard-grid page-content" id="page-water-level" data-min-role="tamu">
+          <section class="data-panel ph-panel">
+            <div class="panel-heading">
+              <span>TINGGI AIR KOLAM</span><i>LIVE</i>
+            </div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/level-main-tank.svg"
+                alt="Water Level"
+              />
+              <div><strong id="wlNow">-</strong><span>cm</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>STATUS:</span><b id="wlStatus">SAFE</b
+              ><span class="signal">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel voltage-panel" style="display: none">
+            <div class="panel-heading">
+              <span>ECHO DISTANCE</span><i>STABLE</i>
+            </div>
+            <div class="reading">
+              <img
+                class="pixel-icon reading-icon"
+                src="gambarpixel/level-wave-status.svg"
+                alt="Distance"
+              />
+              <div><strong id="distNow">0</strong><span>cm</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>OFFSET:</span><b>0 cm</b
+              ><span class="signal amber">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel telemetry-panel">
+            <div class="panel-heading">
+              <span>LEVEL TELEMETRY</span><span class="pilih-rentang"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas
+                id="wlChart"
+                aria-label="Grafik riwayat telemetri Level"
+              ></canvas>
+              <span class="axis y-satuan">cm</span>
+              <div class="chart-line" aria-hidden="true"></div>
+              <span class="axis y-top">100</span
+              ><span class="axis y-mid">50</span
+              ><span class="axis y-bottom">0</span>
+            </div>
+          </section>
+          <aside class="right-stack">
+            <section class="data-panel stats-panel">
+              <div class="panel-heading">
+                <span>SESSION STATS</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/level-stats.svg"
+                  alt=""
+                />
+              </div>
+              <dl class="stats-list">
+                <div>
+                  <dt>LAST UPDATE</dt>
+                  <dd class="lastUpdateGeneric">--:--:--</dd>
+                </div>
+                <div>
+                  <dt>AVG. LEVEL</dt>
+                  <dd id="avgWl">--</dd>
+                </div>
+              </dl>
+              <p class="terminal-note">&gt; SENSOR DATA VIA FIREBASE</p>
+            </section>
+          </aside>
+        </main>
+
+        <!-- PAGE: RAIN GAUGE -->
+        <main class="dashboard-grid page-content" id="page-rain-gauge" data-min-role="tamu">
+          <section class="data-panel ph-panel">
+            <div class="panel-heading"><span>HUJAN HARI INI</span><i>AKUMULASI</i></div>
+            <div class="reading">
+              <svg class="reading-icon" viewBox="0 0 24 24" fill="none" stroke="#0b5cad" stroke-width="1.6" aria-hidden="true"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z" stroke-linejoin="round"/></svg>
+              <div><strong id="rainTodayP">-</strong><span>mm</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>UPDATE:</span><b id="rainUpdP">--:--:--</b
+              ><span class="signal amber">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel voltage-panel">
+            <div class="panel-heading"><span>HUJAN SAAT INI</span><i id="rainLiveP">--</i></div>
+            <div class="reading">
+              <svg class="reading-icon" viewBox="0 0 24 24" fill="none" stroke="#0b5cad" stroke-width="1.6" aria-hidden="true"><path d="M7 15a5 5 0 0 1-.5-10A6 6 0 0 1 18 6a4 4 0 0 1-1 8" stroke-linecap="round"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke-linecap="round"/></svg>
+              <div><strong id="rainNowP">-</strong><span>mm/jam</span></div>
+            </div>
+            <div class="panel-footer">
+              <span>KATEGORI:</span><b id="rainCatP">-</b
+              ><span class="signal">&#9679; &#9679; &#9679;</span>
+            </div>
+          </section>
+          <section class="data-panel telemetry-panel">
+            <div class="panel-heading">
+              <span>RIWAYAT HUJAN</span><span class="pilih-rentang"></span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="rainChart" aria-label="Grafik hujan per 10 menit"></canvas>
+            </div>
+          </section>
+          <aside class="right-stack">
+            <section class="data-panel stats-panel">
+              <div class="panel-heading">
+                <span>RINGKASAN</span
+                ><img class="pixel-icon mini-icon" src="gambarpixel/ikon-statistik-sesi.svg" alt="" />
+              </div>
+              <dl class="stats-list">
+                <div><dt>STATUS SENSOR</dt><dd id="rainOnlineP">--</dd></div>
+                <div><dt>MAKS. INTENSITAS</dt><dd id="rainMaxP">--</dd></div>
+                <div><dt>RATA-RATA</dt><dd id="rainAvgP">--</dd></div>
+                <div><dt>JUMLAH DATA</dt><dd id="rainCountP">--</dd></div>
+              </dl>
+              <p class="terminal-note">&gt; SENSOR SEN0575 · DATA DARI SUPABASE</p>
+            </section>
+          </aside>
+        </main>
+
+        <!-- PAGE: KALIBRASI (semua panel kalibrasi pH, TSS, level) -->
+        <main class="dashboard-grid page-content" id="page-kalibrasi" data-min-role="operator">
+          <div class="cal-col">
+              <section class="data-panel calibration-panel" id="calibration">
+                <div class="panel-heading">
+                  <span>CALIBRATION STATUS</span
+                  ><img
+                    class="pixel-icon mini-icon"
+                    src="gambarpixel/ikon-pengaturan-kecil.svg"
+                    alt=""
+                  />
+                </div>
+                <div class="cal-status">
+                  <img
+                    class="pixel-icon"
+                    src="gambarpixel/ph-drop-small.svg"
+                    alt=""
+                  />
+                  <div>
+                    <b id="calibrationTitle">PROBE CALIBRATED</b
+                    ><span id="calibrationNote"
+                      >WAITING FOR CALIBRATION DATA</span
+                    >
+                  </div>
+                </div>
+                <div class="calibration-rows">
+                  <div><span>pH 4.01</span><b id="cal4">--</b></div>
+                  <div><span>pH 6.86</span><b id="cal7">--</b></div>
+                  <div><span>pH 9.18</span><em id="cal10">--</em></div>
+                </div>
+                <div style="margin-top: 8px">
+                  <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="kalibrasi_ph4" style="width: 100%">
+                    KALIBRASI BUFFER pH 4.01
+                  </button>
+                  <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="kalibrasi_ph7" style="width: 100%; margin-top: 6px">
+                    KALIBRASI BUFFER pH 6.86
+                  </button>
+                  <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="kalibrasi_ph10" style="width: 100%; margin-top: 6px">
+                    KALIBRASI BUFFER pH 9.18
+                  </button>
+                  <div style="display: flex; gap: 6px; margin-top: 6px">
+                    <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="verifikasi_ph4" style="flex: 1">VERIF 4.01</button>
+                    <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="verifikasi_ph7" style="flex: 1">VERIF 6.86</button>
+                    <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="verifikasi_ph10" style="flex: 1">VERIF 9.18</button>
+                  </div>
+                  <div style="display: flex; gap: 6px; margin-top: 6px; align-items: center">
+                    <input id="phOffsetInput" type="number" step="0.01" min="-2" max="2" value="0.00" aria-label="Offset pH" style="width: 90px" />
+                    <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="offset_ph" style="flex: 1">ATUR OFFSET pH</button>
+                  </div>
+                  <button type="button" class="calibrate-button ph-cal-btn" data-ph-cmd="reset" style="width: 100%; margin-top: 6px">
+                    RESET DATA KALIBRASI
+                  </button>
+                </div>
+                <div style="margin-top: 8px; font-size: 11px; opacity: 0.8">
+                  Pilih titik bebas: 4.01 + 6.86, 4.01 + 9.18, atau ketiganya
+                  (1 titik = hanya offset). Bilas probe, celupkan ke buffer yang
+                  sesuai, aduk pelan, lalu tekan tombolnya. Offset pH
+                  (-2..+2) menggeser pembacaan di atas hasil kalibrasi. Alat menunggu pembacaan stabil (bisa
+                  beberapa menit) sebelum menulis ke sensor.
+                </div>
+                <div class="warning" id="phCalLog">> SIAP</div>
+                <div class="warning" id="calibrationWarning">
+                  ! CHECKING CALIBRATION STATUS
+                </div>
+              </section>
+              <!-- WATER LEVEL CALIBRATION: tinggi maksimum & batas minimal air (angka diisi operator) -->
+              <section class="data-panel calibration-panel" id="minAirPanel">
+                <div class="panel-heading">
+                  <span>WATER LEVEL CALIBRATION</span
+                  ><img
+                    class="pixel-icon mini-icon"
+                    src="gambarpixel/ikon-pengaturan-kecil.svg"
+                    alt=""
+                  />
+                </div>
+                <div class="calibration-rows">
+                  <div>
+                    <span>Tinggi maksimum di alat</span
+                    ><b id="maxAirNow" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>Batas minimal di alat</span
+                    ><b id="minAirNow" style="color: var(--neon)">--</b>
+                  </div>
+                </div>
+                <div class="warning">
+                  MAKSIMUM = JARAK SENSOR KE DASAR KOLAM (DASAR HITUNG TINGGI AIR).
+                  SIKLUS OTOMATIS DITOLAK BILA TINGGI AIR DI BAWAH BATAS MINIMAL
+                  (ALAT MENUNGGU AIR NAIK). ALAT MEMBACA PERUBAHAN DALAM SEKITAR 30
+                  DETIK, TANPA UPLOAD ULANG.
+                </div>
+                <div class="calibration-rows">
+                  <div>
+                    <span>Mode otomatis</span
+                    ><b id="radarNow" style="color: var(--neon)">--</b>
+                  </div>
+                </div>
+                <div style="margin-top: 12px">
+                  <label style="display: block; font-size: 12px"
+                    >Pakai radar?
+                    <select id="selectPakaiRadar" style="width: 100%">
+                      <option value="1">Dengan radar (cek tinggi air kolam)</option>
+                      <option value="0">Tanpa radar (tinggi air tidak dicek)</option>
+                    </select></label>
+                  <button
+                    type="button"
+                    id="btnSimpanRadar"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    SIMPAN PILIHAN RADAR
+                  </button>
+                </div>
+                <div style="margin-top: 12px">
+                  <label style="display: block; font-size: 12px"
+                    >Tinggi maksimum (cm)
+                    <input
+                      type="number"
+                      step="any"
+                      min="10"
+                      max="500"
+                      id="inputMaxAir"
+                      style="width: 100%"
+                  /></label>
+                  <label style="display: block; font-size: 12px; margin-top: 8px"
+                    >Batas minimal (cm)
+                    <input
+                      type="number"
+                      step="any"
+                      min="0"
+                      max="500"
+                      id="inputMinAir"
+                      style="width: 100%"
+                  /></label>
+                  <button
+                    type="button"
+                    id="btnSimpanMinAir"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    SIMPAN
+                  </button>
+                </div>
+                <div class="warning" id="minAirLog" style="margin-top: 8px">&gt; Memuat…</div>
+              </section>
+              <section class="data-panel calibration-panel" id="jaringanPanel">
+                <div class="panel-heading">
+                  <span>JARINGAN ALAT</span
+                  ><img
+                    class="pixel-icon mini-icon"
+                    src="gambarpixel/ikon-pengaturan-kecil.svg"
+                    alt=""
+                  />
+                </div>
+                <div class="calibration-rows">
+                  <div>
+                    <span>Jalur request alat</span
+                    ><b id="jaringanNow" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>Sinyal GSM</span
+                    ><b id="gsmRssiNow" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>Heartbeat terakhir</span
+                    ><b id="hbUmurNow" style="color: var(--neon)">--</b>
+                  </div>
+                </div>
+                <div class="warning">
+                  ALAT MEMAKAI GSM SEBAGAI JALUR UTAMA. NYALAKAN WIFI HANYA SAAT
+                  PERLU (MIS. KALIBRASI YANG BUTUH RESPONS CEPAT). WIFI DIMATIKAN
+                  OTOMATIS BILA HALAMAN INI DITINGGALKAN ATAU DASHBOARD DITUTUP.
+                </div>
+                <div class="toggle-row" style="margin-top: 12px">
+                  <span>PAKAI WIFI ALAT</span>
+                  <button
+                    type="button"
+                    class="toggle-switch"
+                    id="wifiDimintaToggle"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Minta alat memakai WiFi"
+                  >
+                    <img
+                      id="wifiDimintaToggleImg"
+                      src="gambarpixel/controls/toggle_switch_off_red.png"
+                      alt=""
+                    />
+                  </button>
+                  <b class="state-label off" id="wifiDimintaLabel">GSM SAJA</b>
+                </div>
+                <div class="warning" id="jaringanLog" style="margin-top: 8px">&gt; Memuat…</div>
+              </section>
+          </div>
+          <div class="cal-col">
+              <!-- SLOPE & OFFSET TSS: diisi manual dari hasil regresi linear (mis. Excel) -->
+              <section class="data-panel calibration-panel" id="tssSlopePanel">
+                <div class="panel-heading">
+                  <span>SLOPE &amp; OFFSET TSS</span
+                  ><img
+                    class="pixel-icon mini-icon"
+                    src="gambarpixel/ikon-pengaturan-kecil.svg"
+                    alt=""
+                  />
+                </div>
+                <div class="calibration-rows">
+                  <div>
+                    <span>Slope aktif</span
+                    ><b id="tssCalSlopeNow" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>Offset aktif</span
+                    ><b id="tssCalOffsetNow" style="color: var(--neon)">--</b>
+                  </div>
+                </div>
+                <div class="warning" id="tssCalMetaNow">&gt; Memuat…</div>
+                <div style="margin-top: 10px">
+                  <label style="display: block; font-size: 12px"
+                    >Slope
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      id="inputManualSlope"
+                      placeholder="contoh: 0,207679"
+                      style="width: 100%"
+                  /></label>
+                  <label style="display: block; font-size: 12px; margin-top: 8px"
+                    >Offset (pakai tanda minus kalau negatif)
+                    <input
+                      type="text"
+                      autocomplete="off"
+                      id="inputManualOffset"
+                      placeholder="contoh: -2,651147"
+                      style="width: 100%"
+                  /></label>
+                  <button
+                    type="button"
+                    id="btnSimpanManualTss"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    SIMPAN SLOPE &amp; OFFSET
+                  </button>
+                </div>
+                <div style="margin-top: 8px; font-size: 11px; opacity: 0.8">
+                  TSS = slope × raw + offset. Nilai tetap sampai disimpan ulang.
+                  Alat mengambil nilai baru dalam sekitar 5 menit.
+                </div>
+                <div class="warning" id="tssSlopeLog"></div>
+              </section>
+          </div>
+          <div class="cal-col">
+              <!-- INPUT SAMPLE KALIBRASI TSS (raw sensor + nilai gravimetri manual) -->
+              <section class="data-panel calibration-panel" id="tssCalSamplePanel">
+                <div class="panel-heading">
+                  <span>INPUT SAMPLE KALIBRASI TSS</span
+                  ><img
+                    class="pixel-icon mini-icon"
+                    src="gambarpixel/ikon-pengaturan-kecil.svg"
+                    alt=""
+                  />
+                </div>
+                <div class="calibration-rows">
+                  <div>
+                    <span>Raw TSS Saat Ini</span
+                    ><b id="tssCalRawNow" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>Nilai terkunci (trimmed mean)</span
+                    ><b id="tssCalLocked" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>Simpangan baku (SD) / bacaan dipakai</span
+                    ><b id="tssCalSd">--</b>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 6px; margin-top: 8px; align-items: center">
+                  <label style="font-size: 12px; white-space: nowrap"
+                    >Jumlah bacaan
+                    <input type="number" id="tssTrimN" value="10" min="5" max="30" style="width: 56px" /></label>
+                  <button type="button" id="btnAmbilTss" class="calibrate-button" style="flex: 1">
+                    AMBIL PEMBACAAN (TRIMMED MEAN)
+                  </button>
+                </div>
+                <div style="margin-top: 10px">
+                  <label style="display: block; font-size: 12px"
+                    >Raw TSS Manual (terisi dari nilai terkunci dan TIDAK
+                    berubah sampai tombol Ambil ditekan lagi; boleh diketik
+                    sendiri, atau isi dari Serial Monitor command 'T' kalau
+                    alat tidak online)
+                    <input
+                      type="number"
+                      step="any"
+                      id="inputRawManualTss"
+                      style="width: 100%"
+                  /></label>
+                  <label style="display: block; font-size: 12px; margin-top: 6px"
+                    >Titik Standard
+                    <select id="selectStandardTss" style="width: 100%">
+                      <option value="std_a">Std A</option>
+                      <option value="std_b">Std B</option>
+                      <option value="std_c">Std C</option>
+                    </select>
+                  </label>
+                  <label
+                    style="display: block; font-size: 12px; margin-top: 6px"
+                    >Nilai Gravimetri (mg/L, hasil timbang manual)
+                    <input
+                      type="number"
+                      step="any"
+                      id="inputGravimetriTss"
+                      style="width: 100%"
+                  /></label>
+                  <button
+                    type="button"
+                    id="btnSimpanSampleTss"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    SIMPAN SAMPLE (raw + gravimetri)
+                  </button>
+                </div>
+                <div class="warning" id="tssSampleLog">
+                  TARUH PROBE DI LARUTAN STANDARD, TUNGGU RAW STABIL, LALU ISI
+                  NILAI GRAVIMETRI
+                </div>
+              </section>
+              <!-- FAKTOR KALIBRASI TSS: faktor di dalam sensor (alamat 4-5) -->
+              <section class="data-panel calibration-panel" id="tssCalFactorPanel">
+                <div class="panel-heading">
+                  <span>TSS CALIBRATION FACTOR</span
+                  ><img
+                    class="pixel-icon mini-icon"
+                    src="gambarpixel/ikon-pengaturan-kecil.svg"
+                    alt=""
+                  />
+                </div>
+                <div class="calibration-rows">
+                  <div>
+                    <span>Faktor sensor (alamat 4-5)</span
+                    ><b id="faktorNow" style="color: var(--neon)">--</b>
+                  </div>
+                  <div>
+                    <span>TSS raw terbaca</span
+                    ><b id="faktorTssNow" style="color: var(--neon)">--</b>
+                  </div>
+                </div>
+                <div class="warning" id="faktorMeta">
+                  ALAMAT 4-5 TERBUKTI = FAKTOR (TSS SENSOR = FAKTOR x NILAI
+                  DASAR). RENTANG 0,11-9,99. ALAT HARUS MODE MANUAL UNTUK MENULIS.
+                </div>
+
+                <div style="margin-top: 10px">
+                  <button
+                    type="button"
+                    id="btnBacaFaktor"
+                    class="calibrate-button"
+                    style="width: 100%"
+                  >
+                    BACA FAKTOR SENSOR
+                  </button>
+                </div>
+
+                <div style="margin-top: 12px">
+                  <label style="display: block; font-size: 12px"
+                    >Faktor baru
+                    <input
+                      type="number"
+                      step="any"
+                      min="0.11"
+                      max="9.99"
+                      id="inputFaktorBaru"
+                      style="width: 100%"
+                  /></label>
+                  <button
+                    type="button"
+                    id="btnTulisFaktor"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    TERAPKAN KE SENSOR
+                  </button>
+                  <button
+                    type="button"
+                    id="btnHitungFaktor"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    HITUNG DARI SAMPEL<br /><small
+                      >(tabel calibration, isi kolom di atas)</small
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    id="btnUjiFaktor"
+                    class="calibrate-button"
+                    style="width: 100%; margin-top: 8px"
+                  >
+                    UJI FAKTOR (otomatis)<br /><small
+                      >(tulis 2x lalu dikembalikan, ~25 dtk)</small
+                    >
+                  </button>
+                </div>
+
+                <div class="warning" id="tssCalLog"></div>
+              </section>
+          </div>
+        </main>
+
+        <!-- PAGE 5: CONTROL VALVE & POMPA -->
+        <main class="dashboard-grid page-content" id="page-control-valve" data-min-role="operator">
+          <section
+            class="data-panel control-panel"
+            id="valve-pompa-panel"
+            style="padding: 16px"
+          >
+            <div class="panel-heading">
+              <span>KONTROL VALVE &amp; POMPA</span>
+            </div>
+            <div class="valve-diagram">
+              <div class="tank-wrap">
+                <div class="tank-glass">
+                  <div class="tank-body">
+                    <div
+                      class="tank-fill"
+                      id="tankFill"
+                      style="height: 100%"
+                    ></div>
+                    <div class="tank-gloss"></div>
+                  </div>
+                  <div class="tank-rim"></div>
+                  <span
+                    class="tank-level-label"
+                    id="tankLevelLabel"
+                    style="bottom: 86%"
+                    >100%</span
+                  >
+                </div>
+                <div class="tank-caption" id="tankCaption">Penuh</div>
+              </div>
+              <div class="valve-pipework">
+                <div class="toggle-row">
+                  <span>VALVE: BUKA / TUTUP</span>
+                  <button
+                    type="button"
+                    class="toggle-switch"
+                    id="valveToggle"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Buka atau tutup valve"
+                  >
+                    <img
+                      id="valveToggleImg"
+                      src="gambarpixel/controls/toggle_switch_off_red.png"
+                      alt=""
+                    />
+                  </button>
+                  <b class="state-label off" id="valveStateLabel">TUTUP</b>
+                </div>
+                <div class="pipe-scene">
+                  <div class="pipe-run">
+                    <div class="pipe-liquid" id="pipeLiquid"></div>
+                  </div>
+                  <img
+                    class="scene-valve is-closed"
+                    id="valveWheelImg"
+                    src="gambarpixel/valve/valve-closed.png"
+                    alt="Valve"
+                  />
+                  <img
+                    class="scene-pump is-running"
+                    id="pumpMotorImg"
+                    src="gambarpixel/valve/pump-running.png"
+                    alt="Pompa"
+                  />
+                </div>
+                <div class="toggle-row">
+                  <span>POMPA: JALAN / BERHENTI</span>
+                  <button
+                    type="button"
+                    class="toggle-switch"
+                    id="pumpToggle"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Jalankan atau hentikan pompa"
+                  >
+                    <img
+                      id="pumpToggleImg"
+                      src="gambarpixel/controls/toggle_switch_off_red.png"
+                      alt=""
+                    />
+                  </button>
+                  <b class="state-label off" id="pumpStateLabel">BERHENTI</b>
+                </div>
+              </div>
+            </div>
+            <div class="valve-metrics">
+              <div>
+                <span>CHAMBER:</span
+                ><b id="chamberLevelText">--</b>
+              </div>
+              <div>
+                <span>LAJU ALIRAN:</span><b id="flowRateText">0 L/min (Mati)</b>
+              </div>
+              <div class="float-item">
+                <span>FLOAT SWITCH:</span
+                ><i class="float-lamp" id="floatLamp" aria-hidden="true"></i
+                ><b id="floatLampText">-- (alat offline)</b>
+              </div>
+            </div>
+            <div class="toggle-row" style="margin-top: 14px">
+              <span>SENSOR pH, TSS &amp; LEVEL (MANUAL)</span>
+              <button
+                type="button"
+                class="calibrate-button"
+                id="btnBacaSensor"
+                style="width: auto; padding: 8px 16px"
+              >
+                BACA SENSOR SEKARANG
+              </button>
+              <b class="state-label off" id="bacaSensorLabel">SIAP</b>
+            </div>
+            <p
+              class="terminal-note"
+              style="margin-top: 16px"
+              id="controlStatusText"
+            >
+              &gt; KONTROL MANUAL VIA SUPABASE
+            </p>
+          </section>
+          <section class="data-panel calibration-panel" id="mode-panel">
+              <div class="panel-heading">
+                <span>MODE OPERASI</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/ikon-pengaturan-kecil.svg"
+                  alt=""
+                />
+              </div>
+              <div class="calibration-rows">
+                <div><span>Mode saat ini</span><b id="modeNowText">--</b></div>
+                <div><span>Siklus berikutnya</span><b id="cycleCountdown">--</b></div>
+              </div>
+              <div style="display: flex; gap: 6px; margin-top: 8px">
+                <button type="button" id="btnModeManual" class="calibrate-button" style="flex: 1">MANUAL</button>
+                <button type="button" id="btnModeOtomatis" class="calibrate-button" style="flex: 1">OTOMATIS</button>
+              </div>
+              <div style="margin-top: 8px; font-size: 11px; opacity: 0.8">
+                Manual: pompa dan valve hanya bergerak saat kamu menekan
+                tombolnya. Otomatis: alat menjalankan siklus isi, ukur, buang
+                sesuai jadwal di bawah. Menekan toggle pompa atau valve
+                otomatis kembali ke mode manual.
+              </div>
+              <div class="warning" id="modeLog">&gt; MEMBACA MODE...</div>
+            </section>
+            <section class="data-panel calibration-panel" id="auto-schedule-panel">
+              <div class="panel-heading">
+                <span>JADWAL MODE OTOMATIS</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/ikon-pengaturan-kecil.svg"
+                  alt=""
+                />
+              </div>
+              <div class="calibration-rows">
+                <div>
+                  <span>Mulai jam (WITA)</span
+                  ><span class="sched-dur"><input type="time" id="schedMulai" /></span>
+                </div>
+                <div>
+                  <span>Siklus tiap</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedIntervalM" min="0" max="1440" step="1" style="width: 70px; text-align: right" /> mnt
+                    <input type="number" id="schedIntervalS" min="0" max="59" step="1" style="width: 70px; text-align: right" /> dtk</span
+                  >
+                </div>
+                <div>
+                  <span>Pompa maks. nyala</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedPompaM" min="0" max="120" step="1" style="width: 70px; text-align: right" /> mnt
+                    <input type="number" id="schedPompaS" min="0" max="59" step="1" style="width: 70px; text-align: right" /> dtk</span
+                  >
+                </div>
+                <div>
+                  <span>Valve maks. buka</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedValveM" min="0" max="120" step="1" style="width: 70px; text-align: right" /> mnt
+                    <input type="number" id="schedValveS" min="0" max="59" step="1" style="width: 70px; text-align: right" /> dtk</span
+                  >
+                </div>
+                <div>
+                  <span>Lama sampling pH & TSS (setelah stabil)</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedBacaM" min="0" max="60" step="1" style="width: 70px; text-align: right" /> mnt
+                    <input type="number" id="schedBacaS" min="0" max="59" step="1" style="width: 70px; text-align: right" /> dtk</span
+                  >
+                </div>
+                <div>
+                  <span>Jeda antar sampel</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedSampel" min="0.2" max="10" step="0.1" style="width: 70px; text-align: right" /> dtk</span
+                  >
+                </div>
+                <div>
+                  <span>Data ekstrem dibuang (tiap sisi)</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedTrim" min="0" max="40" step="1" style="width: 70px; text-align: right" /> %</span
+                  >
+                </div>
+                <div>
+                  <span>Tunggu stabil sebelum baca</span
+                  ><span class="sched-dur"
+                    ><input type="number" id="schedStabil" min="1" max="600" step="1" style="width: 70px; text-align: right" /> dtk</span
+                  >
+                </div>
+              </div>
+              <button type="button" id="btnSimpanJadwal" class="calibrate-button" style="width: 100%; margin-top: 8px">
+                SIMPAN JADWAL
+              </button>
+              <div style="margin-top: 8px; font-size: 11px; opacity: 0.8">
+                Urutan satu siklus: valve buka membuang sampel lama (sampai float
+                switch LOW atau waktu maks habis) → valve tutup → pompa isi (berhenti
+                saat float switch HIGH, atau saat waktu maks habis) → tunggu stabil →
+                pH &amp; TSS disampel tiap "jeda antar sampel" selama "lama baca",
+                disaring trimmed mean (persen data ekstrem yang dibuang bisa diatur) →
+                hasil olahan dikirim. Valve tetap tertutup, sampel tetap di chamber
+                sampai siklus berikutnya. Kalau "Mulai jam" diisi, siklus jatuh tepat di
+                jam itu dan kelipatannya (mis. mulai 06:00 tiap 60 menit = 07:00, 08:00,
+                …), dan menekan OTOMATIS menunggu jadwal berikutnya. Kalau dikosongkan,
+                jeda dihitung sejak data dikirim. Berlaku saat alat di mode otomatis.
+              </div>
+              <div class="warning" id="schedLog">&gt; MEMUAT JADWAL...</div>
+            </section>
+            <section class="data-panel calibration-panel" id="pump-log-panel">
+              <div class="panel-heading">
+                <span>RIWAYAT POMPA</span><span class="pilih-rentang"></span>
+              </div>
+              <div class="pl-wadah">
+                <table class="pl-tabel">
+                  <thead><tr><th>Mulai (WITA)</th><th>Lama</th><th>Mode</th><th>Float</th><th>Keterangan</th></tr></thead>
+                  <tbody id="pumpLogBody"><tr><td colspan="5" class="pl-kosong">Memuat…</td></tr></tbody>
+                </table>
+              </div>
+              <div style="margin-top: 8px; font-size: 11px; opacity: 0.8">
+                Float = kondisi float switch saat pompa mati: 1 = air sampai penuh, 0 = tidak.
+              </div>
+            </section>
+            <aside class="right-stack" style="display: none" hidden>
+            <section class="data-panel stats-panel" id="session-stats-ctrl">
+              <div class="panel-heading">
+                <span>SESSION OVERVIEW</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/ikon-statistik-sesi.svg"
+                  alt=""
+                />
+              </div>
+              <dl class="stats-list">
+                <div>
+                  <dt>AVG pH</dt>
+                  <dd id="avgPhCtrl">--</dd>
+                </div>
+                <div>
+                  <dt>READINGS</dt>
+                  <dd id="sessionReadingsCtrl">0</dd>
+                </div>
+                <div>
+                  <dt>AVG TSS</dt>
+                  <dd id="avgTssCtrl">--</dd>
+                </div>
+                <div>
+                  <dt>READINGS</dt>
+                  <dd id="sessionReadingsTssCtrl">0</dd>
+                </div>
+                <div>
+                  <dt>AVG LEVEL</dt>
+                  <dd id="avgWlCtrl">--</dd>
+                </div>
+                <div>
+                  <dt>UPTIME</dt>
+                  <dd class="good">99.9%</dd>
+                </div>
+              </dl>
+              <p class="terminal-note">&gt; SESSION OVERVIEW</p>
+            </section>
+            <section class="data-panel calibration-panel" id="calibration-ctrl">
+              <div class="panel-heading">
+                <span>CALIBRATION STATUS</span
+                ><img
+                  class="pixel-icon mini-icon"
+                  src="gambarpixel/ikon-pengaturan-kecil.svg"
+                  alt=""
+                />
+              </div>
+              <div class="cal-status">
+                <img
+                  class="pixel-icon"
+                  src="gambarpixel/ph-drop-small.svg"
+                  alt=""
+                />
+                <div>
+                  <b id="calibrationTitleCtrl">PROBE CALIBRATED</b
+                  ><span id="calibrationNoteCtrl"
+                    >WAITING FOR CALIBRATION DATA</span
+                  >
+                </div>
+              </div>
+              <div class="calibration-rows">
+                <div><span>pH 4.01</span><b id="cal4Ctrl">--</b></div>
+                <div><span>pH 6.86</span><b id="cal7Ctrl">--</b></div>
+                <div><span>pH 9.18</span><em id="cal10Ctrl">--</em></div>
+              </div>
+              <div class="warning" id="calibrationWarningCtrl">
+                ! CHECKING CALIBRATION STATUS
+              </div>
+            </section>
+          </aside>
+        </main>
+      </div>
+      <footer class="console-footer">
+        <span>HYDROSENSE IOT SYSTEM v2.0</span><span>SYS: NOMINAL</span
+        ><span>◉ LOCAL NODE CONNECTED</span>
+      </footer>
+    </div>
+    <dialog class="login-dialog" id="loginDialog" aria-labelledby="loginTitle">
+      <form id="loginForm" autocomplete="on">
+        <h2 id="loginTitle">Masuk</h2>
+        <p class="login-note">
+          Tamu: melihat semua menu detail tanpa kontrol. Operator: kontrol penuh.
+          Tanpa masuk, hanya Dashboard Utama yang tampil.
+        </p>
+        <fieldset class="login-role">
+          <legend>Masuk sebagai</legend>
+          <label class="seg"><input type="radio" name="role" value="tamu" checked /><span>Tamu</span></label>
+          <label class="seg"><input type="radio" name="role" value="operator" /><span>Operator</span></label>
+        </fieldset>
+        <label>Kata sandi
+          <input id="loginPass" name="password" type="password" autocomplete="off" required />
+        </label>
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+        <div class="login-actions">
+          <button type="button" id="loginCancel">Batal</button>
+          <button type="submit" id="loginSubmit" class="primary">Masuk</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="login-dialog" id="offlineDialog" aria-labelledby="offlineTitle">
+      <form method="dialog">
+        <h2 id="offlineTitle">Alat sedang offline</h2>
+        <p class="login-note">
+          Perintah pompa tidak dikirim karena alat tidak melapor dalam 90 detik
+          terakhir. Pastikan alat menyala dan terhubung internet, lalu coba lagi.
+        </p>
+        <div class="login-actions">
+          <button type="submit" class="primary">OK</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="js/main.js?v=20261209c"></script>
+  </body>
+</html>
